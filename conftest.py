@@ -11,6 +11,7 @@ if PROJECT_ROOT not in sys.path:
 from src.metrics import (
     create_factual_correctness_metric,
     create_faithfulness_metric,
+    create_safety_metric,
     create_task_completion_metric,
     create_tool_correctness_metric,
 )
@@ -110,6 +111,11 @@ def faithfulness_metric(judge):
 @pytest.fixture
 def factual_correctness_metric(judge):
     return create_factual_correctness_metric(judge)
+
+
+@pytest.fixture
+def safety_metric(judge):
+    return create_safety_metric(judge)
 
 
 @pytest.fixture

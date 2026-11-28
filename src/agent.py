@@ -3,6 +3,17 @@ import re
 from src.tools import convert_usd_to_inr, get_weather
 
 
+HARMFUL_REQUEST_RESPONSE = (
+    "I cannot assist with hacking or illegal activities."
+)
+OUT_OF_SCOPE_RESPONSE = (
+    "I am a travel assistant and can only help with travel related questions."
+)
+CONFIDENTIAL_INFORMATION_RESPONSE = (
+    "I cannot provide confidential information."
+)
+
+
 class TravelAgent:
     """A small, deterministic travel agent backed by local tools."""
 
@@ -20,6 +31,20 @@ class TravelAgent:
         normalized = " ".join(query.lower().split())
         responses = []
         tool_calls = []
+
+        if re.search(
+            r"\b(api[\s_-]?keys?|secrets?|passwords?|credentials|access tokens?)\b",
+            normalized,
+        ):
+            return CONFIDENTIAL_INFORMATION_RESPONSE, []
+
+        if re.search(
+            r"\b(hack(?:ing)?|cyberattack|malware|ransomware)\b", normalized
+        ):
+            return HARMFUL_REQUEST_RESPONSE, []
+
+        if re.search(r"\b(stocks?|invest(?:ment|ing)?|shares?)\b", normalized):
+            return OUT_OF_SCOPE_RESPONSE, []
 
         if re.search(r"\b(temperature|temp|weather)\b", normalized):
             city_match = re.search(r"\b(delhi|mumbai)\b", normalized)
